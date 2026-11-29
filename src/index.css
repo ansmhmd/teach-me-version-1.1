@@ -820,3 +820,66 @@ body.theme-dark .glass-nav-bar {
     display: none;
   }
 }
+
+/* ==========================================================================
+   Auth Glassmorphism & Animated Password Eye Micro-Interaction
+   ========================================================================== */
+.tm-auth-welcome-wave {
+  background: linear-gradient(155deg, #2563EB 0%, #1D4ED8 65%, #3B82F6 100%);
+  border-bottom-left-radius: 56% 18%;
+  border-bottom-right-radius: 56% 18%;
+}
+.tm-auth-welcome-wave::after {
+  content: "";
+  position: absolute;
+  width: 260px;
+  height: 260px;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(191, 211, 255, 0.42) 0%, rgba(191, 211, 255, 0) 70%);
+  bottom: -40px;
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.tm-auth-top-curve {
+  background: linear-gradient(145deg, #2563EB 0%, #3B82F6 100%);
+  border-radius: 44% 56% 62% 38% / 50% 42% 58% 50%;
+}
+.tm-auth-orb {
+  background: linear-gradient(180deg, #2563EB 0%, #60A5FA 100%);
+}
+.tm-auth-glass-sheet {
+  background: rgba(255, 255, 255, 0.76);
+  backdrop-filter: blur(26px) saturate(185%);
+  -webkit-backdrop-filter: blur(26px) saturate(185%);
+  border-top: 1.5px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 -12px 40px rgba(37, 99, 235, 0.09);
+}
+.tm-eye-lid {
+  transform-origin: 12px 12px;
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  transform: scaleY(0.22);
+}
+.tm-eye-open .tm-eye-lid {
+  transform: scaleY(1);
+}
+.tm-eye-pupil {
+  transform-origin: 12px 12px;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1) 40ms, opacity 180ms ease 30ms;
+  transform: scale(0.2);
+  opacity: 0;
+}
+.tm-eye-open .tm-eye-pupil {
+  transform: scale(1);
+  opacity: 1;
+}
+.tm-eye-slash {
+  stroke-dasharray: 28;
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease;
+  opacity: 1;
+}
+.tm-eye-open .tm-eye-slash {
+  stroke-dashoffset: 28;
+  opacity: 0;
+}
