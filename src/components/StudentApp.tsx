@@ -22,6 +22,7 @@ import { claimFreeTrialCredits, spendTrialCreditForLiveJoin } from '../lib/credi
 import { FREE_TRIAL_INITIAL_CREDITS, PAID_PLANS_ENABLED } from '../lib/config';
 import { supabase } from '../lib/supabase';
 import { sanitizeExternalUrl, isValidUuid } from '../lib/security';
+import { useBackHandler } from '../lib/backNavigation';
 import {
   enableWebPushNotifications,
   getPushStatus,
@@ -655,6 +656,69 @@ export default function StudentApp({ user, onLogout, language, onChangeLanguage,
 
   const completedSessionsCount = bookedSessions.filter(s => s.status === 'completed').length;
   const hoursLearned = completedSessionsCount;
+
+  useBackHandler(() => {
+    if (reviewTarget) {
+      setReviewTarget(null);
+      return true;
+    }
+    if (showNotifications) {
+      setShowNotifications(false);
+      return true;
+    }
+    if (screen === 'meeting') {
+      setLiveRoomId(null);
+      setScreen('home');
+      return true;
+    }
+    if (screen === 'credit-history') {
+      setScreen('packages');
+      return true;
+    }
+    if (screen === 'packages' || screen === 'success' || screen === 'dashboard' || screen === 'schedule') {
+      setScreen('home');
+      return true;
+    }
+    if (screen === 'chat') {
+      setScreen(selectedTutor ? 'tutor-profile' : 'home');
+      return true;
+    }
+    if (screen === 'payment') {
+      setScreen('booking');
+      return true;
+    }
+    if (screen === 'booking') {
+      setScreen('tutor-profile');
+      return true;
+    }
+    if (screen === 'tutor-profile') {
+      setScreen('tutors');
+      return true;
+    }
+    if (screen === 'tutors') {
+      setScreen(selectedLevel ? 'levels' : 'home');
+      return true;
+    }
+    if (screen === 'levels') {
+      setScreen('subjects');
+      return true;
+    }
+    if (screen === 'subjects') {
+      setScreen('categories');
+      return true;
+    }
+    if (screen === 'categories') {
+      setScreen('home');
+      return true;
+    }
+    if (activeNav !== 'home') {
+      setActiveNav('home');
+      setScreen('home');
+      setShowNotifications(false);
+      return true;
+    }
+    return false;
+  }, true);
   
   const calculateStreak = () => {
     const dates = bookedSessions

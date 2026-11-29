@@ -4,6 +4,7 @@ import { CircleNotch, CheckCircle, Warning } from '@phosphor-icons/react';
 import { supabase, authLog } from '../lib/supabase';
 import { isAndroidNative, performAndroidGoogleSignIn, getSafeRedirectUrl, checkGoogleProviderEnabled } from '../lib/androidAuth';
 import { validatePasswordStrength } from '../lib/security';
+import { pushBackHistoryState, useBackHandler } from '../lib/backNavigation';
 
 type Role = 'student' | 'tutor' | 'admin';
 type AuthMode = 'welcome' | 'login' | 'register' | 'forgot';
@@ -444,11 +445,26 @@ export default function AuthScreen({ onAuth, language, onChangeLanguage, initial
   };
 
   const langIdx = language === 'ar' ? 0 : language === 'en' ? 1 : 2;
-  const switchMode = (next: AuthMode) => {
+  const switchMode = (next: AuthMode, fromBack = false) => {
+    if (!fromBack && next !== 'welcome' && next !== mode) {
+      pushBackHistoryState(`auth-${next}`);
+    }
     setMode(next);
     setError('');
     setSuccessInfo('');
   };
+
+  useBackHandler(() => {
+    if (mode === 'forgot') {
+      switchMode('login', true);
+      return true;
+    }
+    if (mode === 'login' || mode === 'register') {
+      switchMode('welcome', true);
+      return true;
+    }
+    return false;
+  }, mode !== 'welcome');
 
   const AnimatedEyeIcon = (
     <svg
@@ -547,17 +563,9 @@ export default function AuthScreen({ onAuth, language, onChangeLanguage, initial
         <div className="tm-auth-top-curve absolute -top-16 -start-10 w-[300px] h-[230px] opacity-95 z-[1] pointer-events-none" />
         <div className="tm-auth-orb absolute top-[128px] left-1/2 -translate-x-1/2 w-[148px] h-[148px] rounded-full z-[1] pointer-events-none" />
 
-        {/* Clean Top Header (Back + Official Logo Pill — NO Language Switcher) */}
+        {/* Clean Top Header (Centered Official Logo Pill — Swipe-Back Enabled, NO Visible Back Button) */}
         <div className="relative z-[4] pt-[max(1rem,env(safe-area-inset-top))] px-6 h-[152px] flex flex-col justify-between shrink-0">
-          <div className="flex items-center justify-between">
-            <button
-              type="button"
-              onClick={() => switchMode(mode === 'forgot' ? 'login' : 'welcome')}
-              aria-label={t('Back', 'رجوع', 'Retour')}
-              className="w-11 h-11 rounded-full border border-white/55 bg-white/25 backdrop-blur-md text-white text-lg font-bold inline-flex items-center justify-center active:scale-95 transition-transform duration-150 select-none"
-            >
-              {language === 'ar' ? '→' : '←'}
-            </button>
+          <div className="flex items-center justify-center">
             <div className="bg-white/90 backdrop-blur-md border border-white px-4 py-2 rounded-full shadow-[0_4px_16px_rgba(15,23,42,0.06)] inline-flex items-center">
               <img
                 src="/brand/teach-me-horizontal.svg"
@@ -566,7 +574,6 @@ export default function AuthScreen({ onAuth, language, onChangeLanguage, initial
                 style={{ minWidth: '100px' }}
               />
             </div>
-            <div className="w-11" />
           </div>
         </div>
 

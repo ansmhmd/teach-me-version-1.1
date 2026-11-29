@@ -3,6 +3,7 @@ import { makeT } from '../i18n';
 import { Key, Eye, EyeSlash, CircleNotch, CheckCircle, Warning, X } from '@phosphor-icons/react';
 import { supabase, authLog } from '../lib/supabase';
 import { validatePasswordStrength } from '../lib/security';
+import { useBackHandler } from '../lib/backNavigation';
 
 interface SetPasswordModalProps {
   isOpen: boolean;
@@ -25,6 +26,11 @@ export default function SetPasswordModal({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
+
+  useBackHandler(() => {
+    onClose();
+    return true;
+  }, isOpen);
 
   if (!isOpen) return null;
 

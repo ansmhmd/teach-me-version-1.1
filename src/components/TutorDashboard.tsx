@@ -13,6 +13,7 @@ import { supabase } from '../lib/supabase';
 import { dayToNumber } from './booking/MultiSlotCalendar';
 import { CURRENCY_CODE } from '../lib/config';
 import { getSafeUploadExtension } from '../lib/security';
+import { useBackHandler } from '../lib/backNavigation';
 import {
   fetchUserConversations,
   fetchMessages,
@@ -82,6 +83,26 @@ export default function TutorDashboard({ user, profile, onLogout, onEditProfile,
   const [newSlotEnd, setNewSlotEnd] = useState('10:00');
   const [isSavingSchedule, setIsSavingSchedule] = useState(false);
   const [scheduleSuccessMsg, setScheduleSuccessMsg] = useState<string | null>(null);
+
+  useBackHandler(() => {
+    if (isEditingProfileModal) {
+      setIsEditingProfileModal(false);
+      return true;
+    }
+    if (isEditingScheduleModal) {
+      setIsEditingScheduleModal(false);
+      return true;
+    }
+    if (selectedConv) {
+      setSelectedConv(null);
+      return true;
+    }
+    if (tab !== 'home') {
+      setTab('home');
+      return true;
+    }
+    return false;
+  }, true);
 
   useEffect(() => {
     if (profile) {

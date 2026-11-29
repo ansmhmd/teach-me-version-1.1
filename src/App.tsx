@@ -9,6 +9,7 @@ import SetPasswordModal from './components/SetPasswordModal';
 import { Loader2 } from 'lucide-react';
 import { supabase, authLog } from './lib/supabase';
 import { handleOAuthDeepLink } from './lib/androidAuth';
+import { runBackNavigation } from './lib/backNavigation';
 import { trackEvent, requestNotificationPermission } from './lib/firebase';
 
 type User = {
@@ -79,6 +80,33 @@ export default function App() {
     document.documentElement.dir = language === 'ar' ? 'rtl' : 'ltr';
     document.documentElement.lang = language;
   }, [language]);
+
+  // Global Android edge-swipe / hardware back button & browser popstate handler
+  useEffect(() => {
+    let backListener: { remove: () => Promise<void> } | null = null;
+    const CapacitorApp = (window as any).Capacitor?.Plugins?.App;
+
+    if (CapacitorApp?.addListener) {
+      CapacitorApp.addListener('backButton', () => {
+        const handled = runBackNavigation();
+        if (!handled) {
+          CapacitorApp.exitApp?.();
+        }
+      }).then((listener: { remove: () => Promise<void> }) => {
+        backListener = listener;
+      }).catch(() => { });
+    }
+
+    const onPopState = () => {
+      runBackNavigation();
+    };
+    window.addEventListener('popstate', onPopState);
+
+    return () => {
+      window.removeEventListener('popstate', onPopState);
+      backListener?.remove?.().catch(() => { });
+    };
+  }, []);
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
