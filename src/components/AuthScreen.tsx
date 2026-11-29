@@ -563,9 +563,30 @@ export default function AuthScreen({ onAuth, language, onChangeLanguage, initial
         <div className="tm-auth-top-curve absolute -top-16 -start-10 w-[300px] h-[230px] opacity-95 z-[1] pointer-events-none" />
         <div className="tm-auth-orb absolute top-[128px] left-1/2 -translate-x-1/2 w-[148px] h-[148px] rounded-full z-[1] pointer-events-none" />
 
-        {/* Clean Top Header (Centered Official Logo Pill — Swipe-Back Enabled, NO Visible Back Button) */}
+        {/* Clean Top Header (Compact Back Button + Centered Official Logo Pill — Swipe-Back Enabled) */}
         <div className="relative z-[4] pt-[max(1rem,env(safe-area-inset-top))] px-6 h-[152px] flex flex-col justify-between shrink-0">
-          <div className="flex items-center justify-center">
+          <div className="flex items-center justify-between">
+            <button
+              type="button"
+              onClick={() => switchMode(mode === 'forgot' ? 'login' : 'welcome', true)}
+              aria-label={t('Back', 'رجوع', 'Retour')}
+              className="w-9 h-9 rounded-full border border-white/40 bg-white/20 hover:bg-white/30 backdrop-blur-md text-white inline-flex items-center justify-center active:scale-90 transition-all duration-150 select-none"
+            >
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.4"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+                className={language === 'ar' ? 'rotate-180' : ''}
+              >
+                <path d="M15 18l-6-6 6-6" />
+              </svg>
+            </button>
             <div className="bg-white/90 backdrop-blur-md border border-white px-4 py-2 rounded-full shadow-[0_4px_16px_rgba(15,23,42,0.06)] inline-flex items-center">
               <img
                 src="/brand/teach-me-horizontal.svg"
@@ -574,6 +595,7 @@ export default function AuthScreen({ onAuth, language, onChangeLanguage, initial
                 style={{ minWidth: '100px' }}
               />
             </div>
+            <div className="w-9" />
           </div>
         </div>
 
