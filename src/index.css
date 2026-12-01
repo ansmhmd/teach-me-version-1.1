@@ -35,11 +35,93 @@ svg.lucide {
   --tm-shadow-lg: 0 20px 50px -12px rgba(15, 23, 42, 0.14);
   --tm-brand: #2563EB;
   --tm-brand-hover: #1D4ED8;
+  --tm-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --tm-ease-spring: cubic-bezier(0.32, 0.72, 0, 1);
+  --tm-canvas: #F5F8FF;
   --tm-surface: #FFFFFF;
-  --tm-surface-muted: #F8FAFC;
-  --tm-border: #E2E8F0;
+  --tm-surface-muted: #F5F8FF;
+  --tm-surface-subtle: #EEF4FF;
+  --tm-glass: rgba(255, 255, 255, 0.90);
+  --tm-border: rgba(15, 23, 42, 0.08);
   --tm-ink: #0F172A;
   --tm-ink-muted: #475569;
+  --tm-icon-well: rgba(37, 99, 235, 0.10);
+  --tm-icon-well-border: rgba(37, 99, 235, 0.14);
+  --tm-brand-text: #2563EB;
+  --tm-card-glow: rgba(37, 99, 235, 0.07);
+}
+
+body.theme-dark {
+  --tm-canvas: #070C18;
+  --tm-surface: #0F172A;
+  --tm-surface-muted: #070C18;
+  --tm-surface-subtle: #17223B;
+  --tm-glass: rgba(15, 23, 42, 0.88);
+  --tm-border: rgba(148, 163, 184, 0.14);
+  --tm-ink: #F8FAFC;
+  --tm-ink-muted: #94A3B8;
+  --tm-icon-well: rgba(59, 130, 246, 0.16);
+  --tm-icon-well-border: rgba(96, 165, 250, 0.22);
+  --tm-brand-text: #60A5FA;
+  --tm-card-glow: rgba(59, 130, 246, 0.14);
+}
+
+/* Semantic Theme-Aware Surface & Text Utilities (Light + Dark) */
+.tm-canvas { background-color: var(--tm-canvas); color: var(--tm-ink); }
+.tm-surface { background-color: var(--tm-surface); color: var(--tm-ink); border-color: var(--tm-border); }
+.tm-surface-subtle { background-color: var(--tm-surface-subtle); color: var(--tm-ink); border-color: var(--tm-border); }
+.tm-glass-bar { background-color: var(--tm-glass); border-color: var(--tm-border); }
+.tm-ink { color: var(--tm-ink); }
+.tm-ink-muted { color: var(--tm-ink-muted); }
+.tm-brand-text { color: var(--tm-brand-text); }
+.tm-border { border-color: var(--tm-border); }
+.tm-divider > * + * { border-top: 1px solid var(--tm-border); }
+
+.tm-icon-well {
+  background-color: var(--tm-icon-well);
+  border: 1px solid var(--tm-icon-well-border);
+  color: var(--tm-brand-text);
+}
+
+.tm-subject-card {
+  position: relative;
+  overflow: hidden;
+  background-image: radial-gradient(120px 120px at 100% 0%, var(--tm-card-glow), transparent 72%);
+}
+[dir="rtl"] .tm-subject-card {
+  background-image: radial-gradient(120px 120px at 0% 0%, var(--tm-card-glow), transparent 72%);
+}
+
+/* Tactile GPU-composited card & button motion (Emil Kowalski / animate skill) */
+.tm-card-interactive {
+  transition: transform 200ms var(--tm-ease-out), border-color 180ms ease, box-shadow 220ms var(--tm-ease-out);
+  will-change: transform;
+}
+@media (hover: hover) and (pointer: fine) {
+  .tm-card-interactive:hover {
+    transform: translateY(-2px);
+    border-color: rgba(37, 99, 235, 0.35);
+    box-shadow: 0 10px 24px -6px rgba(37, 99, 235, 0.14);
+  }
+}
+.tm-card-interactive:active {
+  transform: scale(0.97);
+}
+
+.tm-nav-pill-slider {
+  transition: transform 260ms var(--tm-ease-out);
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tm-card-interactive,
+  .tm-nav-pill-slider {
+    transition: none !important;
+  }
+  .tm-card-interactive:hover,
+  .tm-card-interactive:active {
+    transform: none !important;
+  }
 }
 
 * {
@@ -265,9 +347,8 @@ span, button, a, label {
 }
 
 .gradient-animated {
-  background: linear-gradient(270deg, #2563eb, #4f46e5, #7c3aed, #2563eb);
-  background-size: 300% 300%;
-  animation: gradient-shift 4.5s ease infinite;
+  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 55%, #2563eb 100%);
+  background-size: 200% 200%;
 }
 
 .shimmer {

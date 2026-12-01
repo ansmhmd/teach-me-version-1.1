@@ -1,4 +1,4 @@
-import { Video, Loader2 } from 'lucide-react';
+import { VideoCamera, CircleNotch } from '@phosphor-icons/react';
 import { makeT } from '../i18n';
 
 interface LiveClassCardProps {
@@ -30,7 +30,7 @@ export default function LiveClassCard({
 
   return (
     <div
-      className={`bg-white border border-slate-200/80 rounded-2xl shadow-sm hover:shadow-md transition-all flex items-center justify-between gap-3 ${
+      className={`tm-surface border rounded-[22px] tm-card-interactive flex items-center justify-between gap-3 ${
         compact ? 'p-3' : 'p-3.5'
       }`}
     >
@@ -44,7 +44,7 @@ export default function LiveClassCard({
             onOpenProfile();
           }
         }}
-        className={`flex items-center gap-3 min-w-0 flex-1 ${
+        className={`flex items-center gap-3 min-w-0 flex-1 text-start ${
           onOpenProfile ? 'cursor-pointer' : ''
         }`}
       >
@@ -52,29 +52,20 @@ export default function LiveClassCard({
           <img
             src={avatarUrl || fallbackAvatar}
             alt={tutorName}
-            className="w-11 h-11 rounded-xl object-cover border border-slate-200"
+            className="w-12 h-12 rounded-2xl object-cover border tm-border"
             onError={(e) => {
               (e.target as HTMLImageElement).src = fallbackAvatar;
             }}
           />
-          <span className="absolute -bottom-0.5 -right-0.5 flex h-3 w-3">
+          <span className="absolute -bottom-0.5 -end-0.5 flex h-3.5 w-3.5">
             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-            <span className="relative inline-flex rounded-full h-3 w-3 bg-emerald-500 border-2 border-white" />
+            <span className="relative inline-flex rounded-full h-3.5 w-3.5 bg-emerald-500 border-2 border-[var(--tm-surface)]" />
           </span>
         </div>
 
         <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-2 flex-wrap">
-            <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200/70 px-2 py-0.5 rounded-full">
-              <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
-              </span>
-              {t('Live', 'مباشر', 'En direct')}
-            </span>
-          </div>
-          <p className="font-bold text-slate-900 text-sm truncate mt-1">{tutorName}</p>
-          <p className="text-xs text-slate-500 truncate">{subject}</p>
+          <p className="font-bold tm-ink text-[15px] leading-snug truncate">{tutorName}</p>
+          <p className="text-xs tm-ink-muted truncate mt-0.5">{subject}</p>
         </div>
       </div>
 
@@ -85,12 +76,12 @@ export default function LiveClassCard({
           onJoin();
         }}
         disabled={joining}
-        className="px-3.5 py-2 bg-blue-600 hover:bg-blue-700 active:scale-95 text-white rounded-xl text-xs font-bold shadow-sm shadow-blue-200 flex items-center gap-1.5 flex-shrink-0 transition-all disabled:opacity-60"
+        className="h-10 px-4 bg-[#2563EB] hover:bg-[#1D4ED8] active:scale-95 text-white rounded-full text-xs font-bold shadow-[0_6px_16px_rgba(37,99,235,0.28)] flex items-center gap-1.5 flex-shrink-0 transition-transform duration-150 disabled:opacity-60 select-none"
       >
         {joining ? (
-          <Loader2 className="w-3.5 h-3.5 animate-spin" />
+          <CircleNotch size={15} weight="bold" className="animate-spin" />
         ) : (
-          <Video className="w-3.5 h-3.5" />
+          <VideoCamera size={16} weight="fill" />
         )}
         <span>{joining ? t('Joining...', 'جاري الانضمام...', 'Connexion...') : t('Join', 'انضمام', 'Rejoindre')}</span>
       </button>
