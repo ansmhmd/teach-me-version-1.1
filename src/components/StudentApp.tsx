@@ -1907,7 +1907,7 @@ export default function StudentApp({ user, onLogout, language, onChangeLanguage,
             >
               <PhBell size={20} weight="regular" className="tm-ink-muted" />
               {unreadNotifCount > 0 && (
-                <span className="absolute top-1.5 end-1.5 min-w-[15px] h-[15px] px-1 bg-[#2563EB] text-white text-[9.5px] font-bold rounded-full flex items-center justify-center ring-2 ring-[var(--tm-surface)]">
+                <span className="absolute top-1.5 end-1.5 min-w-[15px] h-[15px] px-1 bg-[#F59E0B] text-[#091747] text-[9.5px] font-extrabold rounded-full flex items-center justify-center ring-2 ring-[var(--tm-surface)]">
                   {unreadNotifCount > 9 ? '9+' : unreadNotifCount}
                 </span>
               )}
@@ -2097,7 +2097,10 @@ export default function StudentApp({ user, onLogout, language, onChangeLanguage,
         {/* Subjects Section — Clean Borderless Icon Cards (Zero Box Behind Icons, Pure Typography) */}
         <section className="mt-6 px-4">
           <div className="flex items-center justify-between mb-3">
-            <h2 className="font-extrabold tm-ink text-[17px]">{t('Subjects', 'التخصصات', 'Matières')}</h2>
+            <h2 className="font-extrabold tm-ink text-[17px] inline-flex items-center gap-2">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#F59E0B] shrink-0" />
+              {t('Subjects', 'التخصصات', 'Matières')}
+            </h2>
             <button onClick={() => nav('categories')} className="inline-flex items-center gap-1 tm-brand-text text-xs font-bold py-1">
               {t('See all', 'عرض الكل', 'Voir tout')}
               <PhCaretRight size={14} weight="bold" className={language === 'ar' ? 'rotate-180' : ''} />
@@ -2141,7 +2144,10 @@ export default function StudentApp({ user, onLogout, language, onChangeLanguage,
         {/* Top Tutors — Airy, Readable Cards with Clean Price Footer */}
         <section className="mt-7 px-4 pb-6">
           <div className="flex items-center justify-between mb-3">
-            <h2 className="font-extrabold tm-ink text-[17px]">{t('Top Tutors', 'نخبة الأساتذة', 'Meilleurs tuteurs')}</h2>
+            <h2 className="font-extrabold tm-ink text-[17px] inline-flex items-center gap-2">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#F59E0B] shrink-0" />
+              {t('Top Tutors', 'نخبة الأساتذة', 'Meilleurs tuteurs')}
+            </h2>
             <button onClick={() => nav('tutors')} className="inline-flex items-center gap-1 tm-brand-text text-xs font-bold py-1">
               {t('See all', 'عرض الكل', 'Voir tout')}
               <PhCaretRight size={14} weight="bold" className={language === 'ar' ? 'rotate-180' : ''} />

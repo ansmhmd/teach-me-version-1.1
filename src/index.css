@@ -36,23 +36,25 @@ svg.lucide {
   --tm-shadow-lg: 0 20px 50px -12px rgba(15, 23, 42, 0.14);
   --tm-brand: #2563EB;
   --tm-brand-hover: #1D4ED8;
+  --tm-accent: #F59E0B;
   --tm-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --tm-ease-spring: cubic-bezier(0.32, 0.72, 0, 1);
-  --tm-canvas: #F5F8FF;
+  --tm-canvas: #F3F7FF;
   --tm-surface: #FFFFFF;
-  --tm-surface-muted: #F5F8FF;
-  --tm-surface-subtle: #EEF4FF;
+  --tm-surface-muted: #F3F7FF;
+  --tm-surface-subtle: #E6F0FF;
   --tm-glass: rgba(255, 255, 255, 0.90);
-  --tm-border: rgba(15, 23, 42, 0.08);
-  --tm-ink: #0F172A;
-  --tm-ink-muted: #475569;
-  --tm-icon-well: rgba(37, 99, 235, 0.10);
-  --tm-icon-well-border: rgba(37, 99, 235, 0.14);
+  --tm-border: rgba(9, 23, 71, 0.09);
+  --tm-ink: #091747;
+  --tm-ink-muted: #4A5A82;
+  --tm-icon-well: #E6F0FF;
+  --tm-icon-well-border: rgba(37, 99, 235, 0.16);
   --tm-brand-text: #2563EB;
   --tm-card-glow: rgba(37, 99, 235, 0.07);
 }
 
 body.theme-dark {
+  --tm-accent: #FBBF24;
   --tm-canvas: #070C18;
   --tm-surface: #0F172A;
   --tm-surface-muted: #070C18;
