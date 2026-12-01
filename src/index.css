@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.theme-dark, .theme-dark *));
 @import "./fonts.css";
 
 @theme {
@@ -67,20 +68,22 @@ body.theme-dark {
 }
 
 /* Semantic Theme-Aware Surface & Text Utilities (Light + Dark) */
-.tm-canvas { background-color: var(--tm-canvas); color: var(--tm-ink); }
-.tm-surface { background-color: var(--tm-surface); color: var(--tm-ink); border-color: var(--tm-border); }
-.tm-surface-subtle { background-color: var(--tm-surface-subtle); color: var(--tm-ink); border-color: var(--tm-border); }
-.tm-glass-bar { background-color: var(--tm-glass); border-color: var(--tm-border); }
-.tm-ink { color: var(--tm-ink); }
-.tm-ink-muted { color: var(--tm-ink-muted); }
-.tm-brand-text { color: var(--tm-brand-text); }
-.tm-border { border-color: var(--tm-border); }
-.tm-divider > * + * { border-top: 1px solid var(--tm-border); }
+@layer components {
+  .tm-canvas { background-color: var(--tm-canvas); color: var(--tm-ink); }
+  .tm-surface { background-color: var(--tm-surface); color: var(--tm-ink); border-color: var(--tm-border); }
+  .tm-surface-subtle { background-color: var(--tm-surface-subtle); color: var(--tm-ink); border-color: var(--tm-border); }
+  .tm-glass-bar { background-color: var(--tm-glass); border-color: var(--tm-border); }
+  .tm-ink { color: var(--tm-ink); }
+  .tm-ink-muted { color: var(--tm-ink-muted); }
+  .tm-brand-text { color: var(--tm-brand-text); }
+  .tm-border { border-color: var(--tm-border); }
+  .tm-divider > * + * { border-top: 1px solid var(--tm-border); }
 
-.tm-icon-well {
-  background-color: var(--tm-icon-well);
-  border: 1px solid var(--tm-icon-well-border);
-  color: var(--tm-brand-text);
+  .tm-icon-well {
+    background-color: var(--tm-icon-well);
+    border: 1px solid var(--tm-icon-well-border);
+    color: var(--tm-brand-text);
+  }
 }
 
 .tm-subject-card {

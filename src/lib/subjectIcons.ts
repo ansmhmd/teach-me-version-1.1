@@ -310,11 +310,15 @@ const LEVEL_ICON_MAP: Record<string, IconComponent> = {
 };
 
 export function getSubjectIcon(subjectId: string): IconComponent {
-  return SUBJECT_ICON_MAP[subjectId] || BookOpenText;
+  return Object.prototype.hasOwnProperty.call(SUBJECT_ICON_MAP, subjectId)
+    ? SUBJECT_ICON_MAP[subjectId]
+    : BookOpenText;
 }
 
 export function getLevelIcon(levelId: string, subjectId?: string): IconComponent {
-  if (LEVEL_ICON_MAP[levelId]) return LEVEL_ICON_MAP[levelId];
+  if (Object.prototype.hasOwnProperty.call(LEVEL_ICON_MAP, levelId)) {
+    return LEVEL_ICON_MAP[levelId];
+  }
 
   // Progressive icons for language proficiency levels
   if (levelId.endsWith('-beginner') || levelId.endsWith('-a1')) return Sparkle;

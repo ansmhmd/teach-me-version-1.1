@@ -1,14 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { makeT, tr as trL, formatUnit as fmtUnit, formatClock as fmtClock, formatDate as fmtDate, formatDateTime as fmtDateTime, formatTime as fmtTime, formatNumber as fmtNumber } from '../i18n';
-import {
-  BookOpen, Search, Bell, User, ChevronRight, Star, Clock,
-  MessageSquare, Calendar, TrendingUp, LogOut, Video,
-  ArrowLeft, Globe, Check, CheckCheck, CheckCircle, Send, KeyRound,
-  Award, Zap, X, Heart, Users, Shield, BookMarked, Mail,
-  GraduationCap, Palette, FlaskConical, Music, Briefcase, HeartPulse, Target,
-  Flame, Trophy, Lightbulb, Languages, Moon, Sun,
-  CircleCheck, CreditCard, Wallet, Apple, UserPlus, UserCheck, BellRing
-} from 'lucide-react';
+import { BookOpen, Bell, ChevronRight, Video, X, BellRing } from 'lucide-react';
 import {
   GraduationCap as PhGraduationCap,
   Books as PhBooks,
@@ -608,7 +600,7 @@ export default function StudentApp({ user, onLogout, language, onChangeLanguage,
 
   const markNotificationRead = async (notifId: string) => {
     setNotificationsList(prev => prev.map(n => (n.id === notifId ? { ...n, is_read: true } : n)));
-    await supabase.from('notifications').update({ is_read: true }).eq('id', notifId);
+    await supabase.from('notifications').update({ is_read: true }).eq('id', notifId).eq('user_id', user.id);
   };
 
   const markAllNotificationsRead = async () => {
@@ -744,7 +736,7 @@ export default function StudentApp({ user, onLogout, language, onChangeLanguage,
       return true;
     }
     if (screen === 'tutor-profile') {
-      setScreen('tutors');
+      setScreen(profileBackScreen);
       return true;
     }
     if (screen === 'tutors') {
@@ -1052,18 +1044,6 @@ export default function StudentApp({ user, onLogout, language, onChangeLanguage,
   };
 
   const q = searchQuery.trim().toLowerCase();
-
-  // Dynamic list of specialties/subjects available across approved tutors
-  const availableSpecialties = Array.from(
-    new Set(
-      tutorsList
-        .flatMap(tut => [
-          ...(tut.category ? [tut.category.trim()] : []),
-          ...parseSubjects(tut.subjects).map(s => s.trim())
-        ])
-        .filter(Boolean)
-    )
-  );
 
   const liveApprovedTutors = tutorsList.filter(tut => tut.isLive && tut.activeSessionUrl);
 
@@ -1956,7 +1936,7 @@ export default function StudentApp({ user, onLogout, language, onChangeLanguage,
             {[
               { label: t('Schedule', 'المواعيد', 'Planning'), Icon: PhCalendarDots, onClick: () => { switchTab('schedule'); } },
               { label: t('Progress', 'تقدمي', 'Progrès'), Icon: PhChartLineUp, onClick: () => switchTab('dashboard') },
-              { label: t('Messages', 'المحادثة', 'Messages'), Icon: PhChatCircleDots, onClick: () => { if (tutorsList.length > 0) setSelectedTutor(tutorsList[0]); nav('chat'); } },
+              { label: t('Messages', 'المحادثة', 'Messages'), Icon: PhChatCircleDots, onClick: () => { if (tutorsList.length > 0) { setSelectedTutor(tutorsList[0]); nav('chat'); } else { nav('tutors'); } } },
             ].map(({ label, Icon, onClick }) => (
               <button
                 key={label}
@@ -3343,71 +3323,6 @@ export default function StudentApp({ user, onLogout, language, onChangeLanguage,
   return null;
 }
 
-function NavIconHome({ active, isDark }: { active: boolean; isDark: boolean }) {
-  const stroke = active ? (isDark ? '#3B82F6' : '#2563EB') : (isDark ? '#94A3B8' : '#64748B');
-  const fill = active ? (isDark ? '#1E3A8A' : '#EFF6FF') : (isDark ? '#111827' : '#FFFFFF');
-  return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path d="M4 10.5L12 4L20 10.5" stroke={stroke} strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M6.5 9.8V19.25C6.5 19.6642 6.83579 20 7.25 20H16.75C17.1642 20 17.5 19.6642 17.5 19.25V9.8" fill={fill} stroke={stroke} strokeWidth="1.9" strokeLinejoin="round" />
-      <path d="M10 20V14.75C10 14.3358 10.3358 14 10.75 14H13.25C13.6642 14 14 14.3358 14 14.75V20" stroke={stroke} strokeWidth="1.9" strokeLinejoin="round" />
-    </svg>
-  );
-}
-
-function NavIconProgress({ active, isDark }: { active: boolean; isDark: boolean }) {
-  const stroke = active ? (isDark ? '#3B82F6' : '#2563EB') : (isDark ? '#94A3B8' : '#64748B');
-  const bar1 = active ? (isDark ? '#1E3A8A' : '#BFDBFE') : (isDark ? '#334155' : '#CBD5E1');
-  const bar2 = active ? (isDark ? '#3B82F6' : '#60A5FA') : (isDark ? '#475569' : '#94A3B8');
-  const bar3 = active ? (isDark ? '#60A5FA' : '#2563EB') : (isDark ? '#64748B' : '#64748B');
-  return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path d="M4 19.25H20" stroke={stroke} strokeWidth="1.8" strokeLinecap="round" />
-      <rect x="5" y="12" width="3.25" height="6.25" rx="1.4" fill={bar1} />
-      <rect x="10.4" y="9" width="3.25" height="9.25" rx="1.4" fill={bar2} />
-      <rect x="15.8" y="5.5" width="3.25" height="12.75" rx="1.4" fill={bar3} />
-      <path d="M5.8 11L11.9 7.8L17.4 4.9" stroke={stroke} strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
-      <circle cx="17.4" cy="4.9" r="1.4" fill={stroke} />
-    </svg>
-  );
-}
-
-function NavIconSchedule({ active, isDark }: { active: boolean; isDark: boolean }) {
-  const stroke = active ? (isDark ? '#3B82F6' : '#2563EB') : (isDark ? '#94A3B8' : '#64748B');
-  const fill = active ? (isDark ? '#1E3A8A' : '#EFF6FF') : (isDark ? '#111827' : '#FFFFFF');
-  const top = active ? (isDark ? '#2563EB' : '#DBEAFE') : (isDark ? '#1E293B' : '#F1F5F9');
-  const dot = active ? (isDark ? '#3B82F6' : '#2563EB') : (isDark ? '#64748B' : '#94A3B8');
-  return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <rect x="4" y="5" width="16" height="15" rx="3" fill={fill} stroke={stroke} strokeWidth="1.8" />
-      <path d="M4 9H20" stroke={stroke} strokeWidth="1.6" />
-      <rect x="4" y="5" width="16" height="4.5" rx="3" fill={top} />
-      <path d="M8 3.5V6.5" stroke={stroke} strokeWidth="1.8" strokeLinecap="round" />
-      <path d="M16 3.5V6.5" stroke={stroke} strokeWidth="1.8" strokeLinecap="round" />
-      <circle cx="9" cy="13" r="1.1" fill={dot} />
-      <circle cx="12.5" cy="13" r="1.1" fill={dot} opacity="0.9" />
-      <circle cx="16" cy="13" r="1.1" fill={dot} opacity="0.7" />
-      <circle cx="9" cy="16.5" r="1.1" fill={dot} opacity="0.65" />
-      <circle cx="12.5" cy="16.5" r="1.1" fill={dot} opacity="0.5" />
-      <circle cx="16" cy="16.5" r="1.15" fill={active ? '#3B82F6' : (isDark ? '#94A3B8' : '#64748B')} />
-    </svg>
-  );
-}
-
-function NavIconProfile({ active, isDark }: { active: boolean; isDark: boolean }) {
-  const stroke = active ? (isDark ? '#3B82F6' : '#2563EB') : (isDark ? '#94A3B8' : '#64748B');
-  const fill = active ? (isDark ? '#1E3A8A' : '#EFF6FF') : (isDark ? '#111827' : '#FFFFFF');
-  const skin = active ? (isDark ? '#2563EB' : '#BFDBFE') : (isDark ? '#1E293B' : '#E2E8F0');
-  return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <rect x="4" y="4" width="16" height="16" rx="5" fill={fill} stroke={stroke} strokeWidth="1.8" />
-      <circle cx="12" cy="10" r="3.3" fill={skin} stroke={stroke} strokeWidth="1.5" />
-      <path d="M7.5 18.2C8.3 15.9 10 14.8 12 14.8C14 14.8 15.7 15.9 16.5 18.2" stroke={stroke} strokeWidth="1.7" strokeLinecap="round" />
-      {active && <circle cx="17.7" cy="6.3" r="1.7" fill={isDark ? '#3B82F6' : '#2563EB'} />}
-    </svg>
-  );
-}
-
 function BottomNav({ active, onChange, language }: {
   active: string;
   onChange: (n: 'home' | 'dashboard' | 'schedule' | 'profile') => void;
@@ -3416,10 +3331,10 @@ function BottomNav({ active, onChange, language }: {
   isDark?: boolean;
 }) {
   const tabs = [
-    { id: 'home',      label: 'Home',     labelAr: 'الرئيسية', Icon: PhHouse },
-    { id: 'dashboard', label: 'Progress', labelAr: 'التقدم',   Icon: PhChartBar },
-    { id: 'schedule',  label: 'Schedule', labelAr: 'المواعيد', Icon: PhCalendarBlank },
-    { id: 'profile',   label: 'Profile',  labelAr: 'الملف',    Icon: PhUserCircle },
+    { id: 'home',      label: 'Home',     labelAr: 'الرئيسية', labelFr: 'Accueil',  Icon: PhHouse },
+    { id: 'dashboard', label: 'Progress', labelAr: 'التقدم',   labelFr: 'Progrès',  Icon: PhChartBar },
+    { id: 'schedule',  label: 'Schedule', labelAr: 'المواعيد', labelFr: 'Planning', Icon: PhCalendarBlank },
+    { id: 'profile',   label: 'Profile',  labelAr: 'الملف',    labelFr: 'Profil',   Icon: PhUserCircle },
   ];
 
   const activeIdx = Math.max(0, tabs.findIndex(t => t.id === active));
@@ -3434,7 +3349,7 @@ function BottomNav({ active, onChange, language }: {
           className="tm-nav-pill-slider absolute top-1.5 bottom-1.5 start-1.5 w-[calc((100%-12px)/4)] rounded-[18px] bg-[#2563EB] shadow-[0_6px_16px_rgba(37,99,235,0.32)] pointer-events-none"
           style={{ transform: `translateX(${(isRtl ? -activeIdx : activeIdx) * 100}%)` }}
         />
-        {tabs.map(({ id, label, labelAr, Icon }) => {
+        {tabs.map(({ id, label, labelAr, labelFr, Icon }) => {
           const isActive = active === id;
           return (
             <button
@@ -3452,7 +3367,7 @@ function BottomNav({ active, onChange, language }: {
                   isActive ? 'text-white' : 'tm-ink-muted'
                 }`}
               >
-                {trL(language, label, labelAr)}
+                {trL(language, label, labelAr, labelFr)}
               </span>
             </button>
           );

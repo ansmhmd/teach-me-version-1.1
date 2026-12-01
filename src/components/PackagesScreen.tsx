@@ -16,6 +16,7 @@ import {
 } from '@phosphor-icons/react';
 import { CREDIT_PACKAGES, claimFreeTrialCredits, purchasePackage, useCreditBalance, type CreditPackage } from '../lib/credits';
 import { createChargilyCheckout, type ChargilyPaymentMethod } from '../lib/chargily';
+import { sanitizeExternalUrl } from '../lib/security';
 import { FREE_TRIAL_INITIAL_CREDITS, PAID_PLANS_ENABLED } from '../lib/config';
 
 type Props = {
@@ -83,8 +84,9 @@ export default function PackagesScreen({ language, onBack, onHistory }: Props) {
       setJustPurchased(selectedPkg);
       setSelectedPkg(null);
 
-      if (checkout.checkoutUrl && !checkout.isSandboxMode && !checkout.checkoutUrl.startsWith('#')) {
-        window.open(checkout.checkoutUrl, '_blank');
+      const safeCheckoutUrl = sanitizeExternalUrl(checkout.checkoutUrl);
+      if (safeCheckoutUrl && !checkout.isSandboxMode) {
+        window.open(safeCheckoutUrl, '_blank', 'noopener,noreferrer');
       }
     } catch (err: any) {
       alert(t('Payment error: ', 'خطأ في عملية الدفع: ') + err.message);
