@@ -50,7 +50,8 @@ import {
   CheckCircle as PhCheckCircle,
   Check as PhCheck,
   Checks as PhChecks,
-  PaperPlaneRight as PhPaperPlaneRight
+  PaperPlaneRight as PhPaperPlaneRight,
+  Plus as PhPlus
 } from '@phosphor-icons/react';
 import { categories, subjects, tutors, getSubjectsByCategory, getLevelsBySubject, type Category, type Subject, type Level, type Tutor } from '../lib/db';
 import { getSubjectIcon, getLevelIcon } from '../lib/subjectIcons';
@@ -145,6 +146,7 @@ export default function StudentApp({ user, onLogout, language, onChangeLanguage,
   const [tutorSchedule, setTutorSchedule] = useState<any[]>([]);
   const [tutorBookedSessions, setTutorBookedSessions] = useState<any[]>([]);
   const [liveRoomId, setLiveRoomId] = useState<string | null>(null);
+  const [selectedScheduleDayIdx, setSelectedScheduleDayIdx] = useState<number>(() => new Date().getDay());
 
   const [studentName, setStudentName] = useState(user.name);
   const [isEditingName, setIsEditingName] = useState(false);
@@ -1269,10 +1271,7 @@ export default function StudentApp({ user, onLogout, language, onChangeLanguage,
         : language === 'fr'
         ? ['Dim', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam']
         : ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-    const monthLabel = today.toLocaleDateString(
-      language === 'ar' ? 'ar-DZ' : language === 'fr' ? 'fr-FR' : 'en-US',
-      { month: 'long', year: 'numeric' }
-    );
+
     const sessionDates = new Set(bookedSessions.map(s => (s.date || '').slice(0, 10)));
     const weekDays = Array.from({ length: 7 }, (_, i) => {
       const d = new Date(startOfWeek);
@@ -1282,195 +1281,290 @@ export default function StudentApp({ user, onLogout, language, onChangeLanguage,
         d.getFullYear() === today.getFullYear() &&
         d.getMonth() === today.getMonth() &&
         d.getDate() === today.getDate();
-      return { label: dayLabels[i], num: d.getDate(), isToday, hasSession: sessionDates.has(iso) };
+      return { dateObj: d, iso, label: dayLabels[i], num: d.getDate(), isToday, hasSession: sessionDates.has(iso) };
     });
 
-    const upcomingList = bookedSessions.filter(s => s.status === 'confirmed' || s.status === 'live');
-    const completedList = bookedSessions.filter(s => s.status === 'completed');
+    const selectedDay = weekDays[selectedScheduleDayIdx] || weekDays[today.getDay()];
+    const fullDateLabel = selectedDay.dateObj.toLocaleDateString(
+      language === 'ar' ? 'ar-DZ' : language === 'fr' ? 'fr-FR' : 'en-US',
+      { day: 'numeric', month: 'long', year: 'numeric' }
+    );
+    const headerTitle = selectedDay.isToday
+      ? t('Today', 'اليوم', 'Aujourd\'hui')
+      : selectedDay.dateObj.toLocaleDateString(
+          language === 'ar' ? 'ar-DZ' : language === 'fr' ? 'fr-FR' : 'en-US',
+          { weekday: 'long' }
+        );
+
+    const daySessions = bookedSessions.filter(s => (s.date || '').slice(0, 10) === selectedDay.iso);
+    const timelineSessions = daySessions.length > 0 ? daySessions : bookedSessions;
+    const featuredSessionId =
+      timelineSessions.find(s => s.status === 'live')?.id ||
+      timelineSessions.find(s => s.status === 'confirmed')?.id ||
+      null;
 
     return (
-      <div className="min-h-[100dvh] w-full tm-app-shell tm-canvas flex flex-col overflow-x-hidden">
-        <header className="tm-glass-bar backdrop-blur-md border-b px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-3.5 sticky top-0 z-20 flex items-center justify-between gap-2">
-          <h1 className="text-[20px] font-extrabold tm-ink leading-tight text-start">
-            {t('My Schedule', 'جدولي', 'Mon planning')}
-          </h1>
-          <span className="text-xs font-semibold tm-ink-muted shrink-0">{monthLabel}</span>
-        </header>
+      <div className="min-h-[100dvh] w-full tm-app-shell tm-canvas flex flex-col overflow-x-hidden relative">
+        <div className="flex-1 overflow-y-auto pb-36 px-5 pt-[max(1.5rem,env(safe-area-inset-top))]">
+          {/* Minimal Editorial Top Header (Matches Reference 99%) */}
+          <header className="text-start">
+            <p className="text-[13px] font-medium tm-ink-muted">{fullDateLabel}</p>
+            <h1 className="text-[28px] font-extrabold tm-ink leading-tight mt-0.5">
+              {headerTitle}
+            </h1>
+          </header>
 
-        <div className="flex-1 overflow-y-auto pb-24 px-4 pt-5">
-          {/* Real Current 7-Day Week Strip */}
-          <section className="tm-surface rounded-[20px] border px-2.5 py-4">
+          {/* Clean Borderless 7-Day Horizontal Strip */}
+          <section className="mt-5 pb-4">
             <div className="grid grid-cols-7 gap-0.5">
-              {weekDays.map((d, i) => (
-                <div key={i} className="flex flex-col items-center">
-                  <span className={`text-[10.5px] font-semibold whitespace-nowrap mb-2 ${d.isToday ? 'tm-brand-text font-bold' : 'tm-ink-muted'}`}>
-                    {d.label}
-                  </span>
-                  <div
-                    className={`w-9 h-9 rounded-full flex items-center justify-center text-[13.5px] font-bold tabular-nums ${
-                      d.isToday ? 'bg-[#2563EB] text-white' : 'tm-ink'
-                    }`}
+              {weekDays.map((d, i) => {
+                const isSelected = i === selectedScheduleDayIdx;
+                return (
+                  <button
+                    key={d.iso}
+                    type="button"
+                    onClick={() => setSelectedScheduleDayIdx(i)}
+                    className="flex flex-col items-center py-1 rounded-2xl active:scale-95 transition-transform select-none"
                   >
-                    {d.num}
-                  </div>
-                  <span
-                    className={`w-1.5 h-1.5 rounded-full mt-1.5 ${
-                      d.hasSession ? 'bg-[#2563EB]' : 'bg-transparent'
-                    }`}
-                  />
-                </div>
-              ))}
+                    <span
+                      className={`text-[11px] whitespace-nowrap transition-colors ${
+                        isSelected ? 'tm-brand-text font-bold' : 'tm-ink-muted font-medium'
+                      }`}
+                    >
+                      {d.label}
+                    </span>
+                    <span
+                      className={`text-[15.5px] font-bold tabular-nums mt-2 leading-none transition-colors ${
+                        isSelected ? 'tm-brand-text' : 'tm-ink'
+                      }`}
+                    >
+                      {d.num}
+                    </span>
+                    <span
+                      className={`w-1.5 h-1.5 rounded-full mt-2 transition-colors ${
+                        isSelected
+                          ? 'bg-[#2563EB]'
+                          : d.hasSession
+                          ? 'bg-[#2563EB]/35'
+                          : 'bg-transparent'
+                      }`}
+                    />
+                  </button>
+                );
+              })}
             </div>
           </section>
 
-          {/* Upcoming Sessions */}
-          <section className="mt-6">
-            <div className="flex items-center justify-between mb-3">
-              <h2 className="font-extrabold tm-ink text-[17px]">
-                {t('Upcoming Sessions', 'الحصص القادمة', 'Cours à venir')}
-              </h2>
-              {upcomingList.length > 0 && (
-                <span className="text-xs font-bold tm-brand-text tabular-nums">{upcomingList.length}</span>
-              )}
-            </div>
-
-            {upcomingList.length === 0 ? (
-              <div className="tm-surface rounded-[20px] border p-5 text-center flex flex-col items-center">
-                <PhCalendarBlank size={28} weight="regular" className="tm-brand-text mb-2.5" />
-                <p className="text-sm font-bold tm-ink">
-                  {t('No upcoming sessions', 'لا توجد حصص قادمة بعد', 'Aucun cours prévu')}
-                </p>
-                <p className="text-xs tm-ink-muted mt-1 max-w-[250px] leading-relaxed">
-                  {t('Book a session with a tutor and it will appear right here.', 'احجز حصتك مع أستاذك المفضل لتظهر مواعيدك هنا.', 'Réservez un cours avec un professeur pour le voir ici.')}
-                </p>
-                <button
-                  type="button"
-                  onClick={() => switchTab('home')}
-                  className="mt-4 h-10 px-5 rounded-full bg-[#2563EB] hover:bg-[#1D4ED8] active:scale-95 transition-transform duration-150 text-white text-xs font-bold select-none"
-                >
-                  {t('Book a Tutor', 'احجز مع أستاذ', 'Réserver un cours')}
-                </button>
-              </div>
-            ) : (
-              <div className="space-y-3">
-                {upcomingList.map((s) => (
-                  <div key={s.id} className="tm-surface rounded-[20px] border p-4 tm-card-interactive">
-                    <div className="flex items-start gap-3 text-start">
-                      <PhCalendarDots size={22} weight="regular" className="tm-brand-text shrink-0 mt-0.5" />
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center justify-between gap-2">
-                          <p className="font-bold tm-ink text-[15px] truncate">{s.subject}</p>
-                          <span className={`inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-0.5 rounded-full shrink-0 ${
-                            s.status === 'live'
-                              ? 'bg-emerald-50 text-emerald-700 border border-emerald-200/80'
-                              : 'tm-surface-subtle tm-brand-text'
-                          }`}>
-                            {s.status === 'live' && <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />}
-                            {s.status === 'live' ? t('Live', 'مباشر', 'En direct') : t('Confirmed', 'مؤكدة', 'Confirmé')}
-                          </span>
-                        </div>
-                        <p className="text-xs tm-ink-muted mt-0.5 truncate">{s.tutorName}</p>
-                        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs tm-brand-text font-semibold mt-2 tabular-nums">
-                          <span>{s.date}</span>
-                          <span className="tm-ink-muted">·</span>
-                          <span>{fmtClock(language, s.startTime)} – {fmtClock(language, s.endTime)}</span>
-                          <span className="tm-ink-muted">·</span>
-                          <span className="tm-ink-muted">{s.creditCost} {t('credits', 'رصيد', 'crédits')}</span>
-                        </div>
+          {/* Vertical Timeline Feed */}
+          <section className="mt-2">
+            {timelineSessions.length === 0 ? (
+              <div className="space-y-4">
+                {/* Timeline Row 1 — Featured Blue Empty State Card */}
+                <div className="flex items-stretch gap-3.5">
+                  <div className="w-5 shrink-0 flex flex-col items-center">
+                    <span className="mt-4 w-5 h-5 rounded-full bg-[var(--tm-canvas)] border-[1.5px] border-[#2563EB] flex items-center justify-center shrink-0">
+                      <span className="w-2.5 h-2.5 rounded-full bg-[#2563EB]" />
+                    </span>
+                    <span className="w-[1.5px] flex-1 bg-[#2563EB]/30 mt-2 rounded-full min-h-[28px]" />
+                  </div>
+                  <div className="flex-1 min-w-0 bg-[#2563EB] text-white rounded-[22px] p-4 shadow-[0_14px_30px_rgba(37,99,235,0.26)] text-start">
+                    <div className="flex items-baseline justify-between gap-2">
+                      <h2 className="font-bold text-[15.5px] leading-snug">
+                        {t('No scheduled sessions', 'لا توجد حصص مجدولة')}
+                      </h2>
+                      <span className="text-xs text-white/80 font-medium shrink-0">
+                        {selectedDay.isToday ? t('Today', 'اليوم', 'Aujourd\'hui') : selectedDay.label}
+                      </span>
+                    </div>
+                    <p className="text-xs text-white/85 mt-1.5 leading-relaxed">
+                      {t(
+                        'Book a session with your favorite tutor and it will appear right here on your timeline.',
+                        'احجز حصتك مع أستاذك المفضل لتظهر مباشرة في جدولك الزمني.',
+                        'Réservez un cours avec votre professeur pour le voir ici.'
+                      )}
+                    </p>
+                    <div className="mt-4 flex items-center justify-between gap-3">
+                      <div className="flex items-center -space-x-2 rtl:space-x-reverse">
+                        {tutorsList.slice(0, 3).map(tut => (
+                          <img
+                            key={tut.id}
+                            src={tut.avatarUrl}
+                            alt={tut.name}
+                            className="w-8 h-8 rounded-full object-cover border-2 border-[#2563EB]"
+                            onError={e => { (e.target as HTMLImageElement).src = `https://ui-avatars.com/api/?name=${encodeURIComponent(tut.name)}&background=1D4ED8&color=fff&size=80`; }}
+                          />
+                        ))}
                       </div>
-                    </div>
-                    <div className="mt-3">
-                      <JoinSessionButton
-                        session={s}
-                        language={language}
-                        onNeedCredits={() => { switchTab('home'); setTimeout(() => nav('packages'), 50); }}
-                        onJoin={(roomId) => {
-                          setLiveRoomId(roomId);
-                          setScreen('meeting');
-                        }}
-                      />
+                      <button
+                        type="button"
+                        onClick={() => { switchTab('home'); setTimeout(() => nav('tutors'), 50); }}
+                        aria-label={t('Book a session', 'حجز حصة', 'Réserver')}
+                        className="w-10 h-10 rounded-[14px] bg-white text-[#2563EB] flex items-center justify-center shadow-sm active:scale-95 transition-transform shrink-0"
+                      >
+                        <PhPlus size={20} weight="bold" />
+                      </button>
                     </div>
                   </div>
-                ))}
-              </div>
-            )}
-          </section>
+                </div>
 
-          {/* Completed Sessions */}
-          <section className="mt-6 pb-2">
-            <div className="flex items-center justify-between mb-3">
-              <h2 className="font-extrabold tm-ink text-[17px]">
-                {t('Completed Sessions', 'الحصص المكتملة', 'Cours terminés')}
-              </h2>
-              {completedList.length > 0 && (
-                <span className="text-xs font-medium tm-ink-muted">{t('Rate your tutor', 'قيّم الأستاذ', 'Évaluez le prof')}</span>
-              )}
-            </div>
-
-            {completedList.length === 0 ? (
-              <div className="tm-surface rounded-[20px] border p-5 text-center">
-                <p className="text-sm tm-ink-muted">
-                  {t('No completed sessions yet.', 'لا توجد حصص مكتملة بعد.', 'Aucun cours terminé pour le moment.')}
-                </p>
+                {/* Timeline Row 2 — Calm Secondary Item */}
+                <div className="flex items-stretch gap-3.5">
+                  <div className="w-5 shrink-0 flex flex-col items-center">
+                    <span className="mt-4 w-3 h-3 rounded-full bg-[var(--tm-canvas)] border-[2px] border-[#2563EB] shrink-0" />
+                  </div>
+                  <div className="flex-1 min-w-0 tm-surface rounded-[18px] border px-4 py-3.5 text-start">
+                    <div className="flex items-baseline justify-between gap-2">
+                      <p className="font-bold tm-ink text-[14.5px]">
+                        {t('Completed Sessions', 'الحصص المكتملة', 'Cours terminés')}
+                      </p>
+                      <span className="text-xs tm-ink-muted tabular-nums">0</span>
+                    </div>
+                    <p className="text-xs tm-ink-muted mt-1">
+                      {t('Your finished classes and tutor ratings will be saved here.', 'ستظهر هنا حصصك المكتملة وتقييماتك للأساتذة.', 'Vos cours terminés et avis apparaîtront ici.')}
+                    </p>
+                  </div>
+                </div>
               </div>
             ) : (
-              <div className="space-y-3">
-                {completedList.map((s) => {
-                  const review = reviewsBySession[s.id];
-                  return (
-                    <div key={s.id} className="tm-surface rounded-[20px] border p-4">
-                      <div className="flex items-start gap-3 text-start">
-                        <PhSealCheck size={22} weight="fill" className="tm-brand-text shrink-0 mt-0.5" />
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-start justify-between gap-2">
-                            <div className="min-w-0">
-                              <p className="font-bold tm-ink text-[15px] truncate">{s.subject}</p>
-                              <p className="text-xs tm-ink-muted mt-0.5 truncate">{s.tutorName}</p>
-                            </div>
-                            <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full tm-surface-subtle tm-brand-text shrink-0">
-                              {t('Completed', 'مكتملة', 'Terminé')}
+              <div>
+                {daySessions.length === 0 && (
+                  <p className="text-xs tm-ink-muted text-start mb-3.5">
+                    {t('No sessions on this day — showing all scheduled sessions', 'لا توجد حصص في هذا اليوم — عرض جميع مواعيدك', 'Aucun cours ce jour — affichage de tous vos cours')}
+                  </p>
+                )}
+                <div className="space-y-3.5">
+                  {timelineSessions.map((s, idx) => {
+                    const isFeatured = s.id === featuredSessionId;
+                    const isLast = idx === timelineSessions.length - 1;
+                    const review = reviewsBySession[s.id];
+                    const matchedTutor = tutorsList.find(tut => tut.name === s.tutorName);
+
+                    return (
+                      <div key={s.id} className="flex items-stretch gap-3.5">
+                        {/* Vertical Timeline Node + Line */}
+                        <div className="w-5 shrink-0 flex flex-col items-center">
+                          {isFeatured ? (
+                            <span className="mt-4 w-5 h-5 rounded-full bg-[var(--tm-canvas)] border-[1.5px] border-[#2563EB] flex items-center justify-center shrink-0">
+                              <span className="w-2.5 h-2.5 rounded-full bg-[#2563EB]" />
                             </span>
-                          </div>
-                          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs tm-ink-muted font-medium mt-2 tabular-nums">
-                            <span>{s.date}</span>
-                            <span>·</span>
-                            <span>{fmtClock(language, s.startTime)} – {fmtClock(language, s.endTime)}</span>
-                          </div>
-                          {review ? (
-                            <div className="mt-3 pt-3 border-t tm-border flex items-center justify-between gap-3 flex-wrap">
-                              <div>
-                                <div className="flex items-center gap-0.5">
-                                  {Array.from({ length: 5 }).map((_, starIdx) => (
-                                    <PhStar key={starIdx} size={15} weight={starIdx < review.rating ? 'fill' : 'regular'} className={starIdx < review.rating ? 'text-amber-400' : 'tm-ink-muted'} />
-                                  ))}
-                                </div>
-                                {review.message && <p className="text-xs tm-ink-muted mt-1 max-w-[220px] line-clamp-2">“{review.message}”</p>}
-                              </div>
-                              <button
-                                type="button"
-                                onClick={() => openReview({ id: s.id, date: s.date, time: s.startTime, tutor: s.tutorName, subject: s.subject })}
-                                className="h-9 px-3.5 rounded-full tm-surface-subtle tm-brand-text font-bold text-xs active:scale-95 transition-transform duration-150"
-                              >
-                                {t('Edit Review', 'تعديل التقييم', 'Modifier')}
-                              </button>
-                            </div>
                           ) : (
-                            <button
-                              type="button"
-                              onClick={() => openReview({ id: s.id, date: s.date, time: s.startTime, tutor: s.tutorName, subject: s.subject })}
-                              className="mt-3.5 w-full h-11 rounded-full bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-bold text-xs active:scale-[0.98] transition-transform duration-150 inline-flex items-center justify-center gap-1.5"
-                            >
-                              <PhStar size={15} weight="fill" /> {t('Rate this Tutor', 'قيّم هذا الأستاذ', 'Évaluer ce prof')}
-                            </button>
+                            <span className="mt-4 w-3 h-3 rounded-full bg-[var(--tm-canvas)] border-[2px] border-[#2563EB] shrink-0" />
+                          )}
+                          {!isLast && (
+                            <span className="w-[1.5px] flex-1 bg-[#2563EB]/30 mt-2 rounded-full min-h-[24px]" />
                           )}
                         </div>
+
+                        {/* Timeline Card */}
+                        {isFeatured ? (
+                          <div className="flex-1 min-w-0 bg-[#2563EB] text-white rounded-[22px] p-4 shadow-[0_14px_30px_rgba(37,99,235,0.28)] text-start">
+                            <div className="flex items-baseline justify-between gap-2">
+                              <p className="font-bold text-[15.5px] leading-snug truncate">{s.subject}</p>
+                              <span className="text-xs text-white/85 font-semibold shrink-0 tabular-nums">
+                                {fmtClock(language, s.startTime)}
+                              </span>
+                            </div>
+                            <p className="text-xs text-white/85 mt-1 truncate">
+                              {s.tutorName} · {s.date}
+                            </p>
+                            <div className="mt-3.5 flex items-center justify-between gap-3">
+                              <div className="flex items-center gap-2 min-w-0">
+                                <img
+                                  src={matchedTutor?.avatarUrl || `https://ui-avatars.com/api/?name=${encodeURIComponent(s.tutorName)}&background=1D4ED8&color=fff&size=80`}
+                                  alt={s.tutorName}
+                                  className="w-8 h-8 rounded-full object-cover border-2 border-white/30 shrink-0"
+                                />
+                                <span className="text-[11px] font-semibold text-white/90 truncate">
+                                  {s.status === 'live' ? t('Live now', 'مباشر الآن', 'En direct') : t('Upcoming session', 'حصة قادمة', 'À venir')}
+                                </span>
+                              </div>
+                              <div className="shrink-0">
+                                <JoinSessionButton
+                                  session={s}
+                                  language={language}
+                                  onNeedCredits={() => { switchTab('home'); setTimeout(() => nav('packages'), 50); }}
+                                  onJoin={(roomId) => {
+                                    setLiveRoomId(roomId);
+                                    setActiveNav('home');
+                                    setScreen('meeting');
+                                  }}
+                                />
+                              </div>
+                            </div>
+                          </div>
+                        ) : (
+                          <div className="flex-1 min-w-0 tm-surface rounded-[18px] border px-4 py-3.5 text-start">
+                            <div className="flex items-baseline justify-between gap-2">
+                              <p className="font-bold tm-ink text-[14.5px] truncate">{s.subject}</p>
+                              <span className="text-xs tm-ink-muted font-medium shrink-0 tabular-nums">
+                                {fmtClock(language, s.startTime)}
+                              </span>
+                            </div>
+                            <p className="text-xs tm-ink-muted mt-1 truncate">
+                              {s.tutorName} · {s.date}
+                            </p>
+
+                            {s.status === 'completed' ? (
+                              review ? (
+                                <div className="mt-2.5 pt-2.5 border-t tm-border flex items-center justify-between gap-2">
+                                  <div className="flex items-center gap-0.5">
+                                    {Array.from({ length: 5 }).map((_, starIdx) => (
+                                      <PhStar key={starIdx} size={14} weight={starIdx < review.rating ? 'fill' : 'regular'} className={starIdx < review.rating ? 'text-amber-400' : 'tm-ink-muted'} />
+                                    ))}
+                                  </div>
+                                  <button
+                                    type="button"
+                                    onClick={() => openReview({ id: s.id, date: s.date, time: s.startTime, tutor: s.tutorName, subject: s.subject })}
+                                    className="text-xs font-bold tm-brand-text"
+                                  >
+                                    {t('Edit Review', 'تعديل التقييم', 'Modifier')}
+                                  </button>
+                                </div>
+                              ) : (
+                                <button
+                                  type="button"
+                                  onClick={() => openReview({ id: s.id, date: s.date, time: s.startTime, tutor: s.tutorName, subject: s.subject })}
+                                  className="mt-2.5 text-xs font-bold tm-brand-text inline-flex items-center gap-1"
+                                >
+                                  <PhStar size={14} weight="fill" className="text-amber-400" />
+                                  {t('Rate this Tutor', 'قيّم هذا الأستاذ', 'Évaluer ce prof')}
+                                </button>
+                              )
+                            ) : (
+                              <div className="mt-3">
+                                <JoinSessionButton
+                                  session={s}
+                                  language={language}
+                                  onNeedCredits={() => { switchTab('home'); setTimeout(() => nav('packages'), 50); }}
+                                  onJoin={(roomId) => {
+                                    setLiveRoomId(roomId);
+                                    setActiveNav('home');
+                                    setScreen('meeting');
+                                  }}
+                                />
+                              </div>
+                            )}
+                          </div>
+                        )}
                       </div>
-                    </div>
-                  );
-                })}
+                    );
+                  })}
+                </div>
               </div>
             )}
           </section>
+        </div>
+
+        {/* Signature Floating Blue Rounded-Square "+" Action Button */}
+        <div className="fixed bottom-[86px] left-1/2 -translate-x-1/2 z-30 pointer-events-auto">
+          <button
+            type="button"
+            onClick={() => { switchTab('home'); setTimeout(() => nav('tutors'), 50); }}
+            aria-label={t('Book a new session', 'حجز حصة جديدة', 'Réserver un cours')}
+            className="w-13 h-13 rounded-[18px] bg-[#2563EB] hover:bg-[#1D4ED8] text-white shadow-[0_12px_26px_rgba(37,99,235,0.38)] flex items-center justify-center active:scale-95 transition-transform duration-150 select-none"
+          >
+            <PhPlus size={24} weight="bold" />
+          </button>
         </div>
 
         <BottomNav active={activeNav} onChange={switchTab} language={language} onLogout={onLogout} isDark={themeMode === 'dark'} />
@@ -2401,30 +2495,26 @@ export default function StudentApp({ user, onLogout, language, onChangeLanguage,
               key={course.id}
               type="button"
               onClick={() => { setSelectedLevel(course); setSpecialtyFilter('all'); nav('tutors'); }}
-              className={`w-full rounded-[20px] p-4 border tm-card-interactive flex flex-col gap-3 text-start select-none ${
-                course.isPopular
-                  ? 'bg-[#2563EB] border-[#2563EB] text-white'
-                  : 'tm-surface'
-              }`}
+              className="w-full tm-surface rounded-[20px] p-4 border tm-card-interactive flex flex-col gap-3 text-start select-none"
             >
               <div className="flex items-start gap-3.5">
                 <CourseIcon
                   size={24}
                   weight="regular"
-                  className={course.isPopular ? 'text-white shrink-0 mt-0.5' : 'tm-brand-text shrink-0 mt-0.5'}
+                  className="tm-brand-text shrink-0 mt-0.5"
                 />
                 <div className="flex-1 min-w-0 text-start">
                   <div className="flex items-start justify-between gap-2">
-                    <p className={`font-bold text-[15px] leading-[1.4] ${course.isPopular ? 'text-white' : 'tm-ink'}`}>
+                    <p className="font-bold text-[15px] leading-[1.4] tm-ink">
                       {trL(language, course.name, course.nameAr)}
                     </p>
                     {course.isPopular && (
-                      <span className="inline-flex items-center gap-1 bg-white/15 text-white border border-white/25 text-[11px] font-bold px-2.5 py-0.5 rounded-full shrink-0">
+                      <span className="inline-flex items-center gap-1 tm-surface-subtle tm-brand-text border tm-border text-[11px] font-bold px-2.5 py-0.5 rounded-full shrink-0">
                         <PhStar size={11} weight="fill" /> {t('Popular', 'مميز', 'Populaire')}
                       </span>
                     )}
                   </div>
-                  <div className={`flex items-center gap-3 mt-1.5 flex-wrap text-xs tabular-nums ${course.isPopular ? 'text-[#DBEAFE]' : 'tm-ink-muted'}`}>
+                  <div className="flex items-center gap-3 mt-1.5 flex-wrap text-xs tabular-nums tm-ink-muted">
                     <span className="inline-flex items-center gap-1">
                       <PhUsers size={14} weight="regular" /> {getLevelTutorCount(course)} {t('tutors', 'أساتذة', 'profs')}
                     </span>
@@ -2434,12 +2524,12 @@ export default function StudentApp({ user, onLogout, language, onChangeLanguage,
                   </div>
                 </div>
               </div>
-              <div className={`flex items-center justify-between pt-3 border-t ${course.isPopular ? 'border-white/20' : 'tm-border'}`}>
-                <span className={`text-xs ${course.isPopular ? 'text-[#DBEAFE]' : 'tm-ink-muted'}`}>
+              <div className="flex items-center justify-between pt-3 border-t tm-border">
+                <span className="text-xs tm-ink-muted">
                   {t('Hourly rate', 'سعر الحصة', 'Tarif horaire')}
                 </span>
-                <span className={`font-extrabold text-[15px] tabular-nums ${course.isPopular ? 'text-white' : 'tm-brand-text'}`}>
-                  {formatCurrency(getLevelPrice(course))} <span className={`text-xs font-medium ${course.isPopular ? 'text-[#DBEAFE]' : 'tm-ink-muted'}`}>/ {t('hour', 'ساعة', 'heure')}</span>
+                <span className="font-extrabold text-[15px] tabular-nums tm-brand-text">
+                  {formatCurrency(getLevelPrice(course))} <span className="text-xs font-medium tm-ink-muted">/ {t('hour', 'ساعة', 'heure')}</span>
                 </span>
               </div>
             </button>
