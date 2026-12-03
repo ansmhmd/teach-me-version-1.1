@@ -1,0 +1,10 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "opencode/big-pickle",
+  "instructions": [
+    "CLAUDE.md",
+    "DESIGN.md",
+    "docs/LEADER_ALIGNMENT.md",
+    "tasks/STATUS.md"
+  ]
+}

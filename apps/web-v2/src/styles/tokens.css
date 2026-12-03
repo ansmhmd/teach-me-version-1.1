@@ -1,0 +1,54 @@
+/* Teach Blue tokens: values from the leader's v1.1 design system (design/02-design-system.md + src/index.css).
+   Variable NAMES are the existing web-v2 names so components keep working; only values change.
+   Adopted 2026-12-03 by ADR 010, superseding the indigo/violet values in ADR 004.
+   Dark values are our proposal (v1.1 dark mode is an override hack); see docs/KNOWN_GAPS.md. */
+:root {
+  --bg: #f8fafc;               /* canvas */
+  --bg-auth: #f5f8ff;          /* auth + app-shell ground */
+  --surface: #ffffff;
+  --surface-2: #eff6ff;        /* brand tint: icon wells, active pills */
+  --border: #e2e8f0;
+  --text: #0f172a;             /* Ink Navy */
+  --text-muted: #475569;
+  --text-subtle: #64748b;      /* captions, placeholders: never lighter on white */
+  --accent: #2563eb;           /* Teach Blue */
+  --accent-hover: #1d4ed8;
+  --accent-fg: #ffffff;
+  --accent-soft: #eff6ff;
+  --accent-sky: #bfd3ff;       /* only on blue surfaces */
+  --success: #059669;  --success-soft: #ecfdf5;
+  --warning: #d97706;  --warning-soft: #fffbeb;  --warning-text: #92400e; /* amber-600 fails 4.5:1 as text */
+  --danger: #dc2626;   --danger-soft: #fef2f2;
+  --info: #0284c7;
+
+  --radius-sm: 10px; --radius-md: 14px; --radius-lg: 20px; --radius-sheet: 36px; --radius-full: 9999px;
+  --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-md: 0 8px 24px -4px rgba(15, 23, 42, 0.08), 0 2px 6px rgba(15, 23, 42, 0.04);
+  --shadow-lg: 0 20px 50px -12px rgba(15, 23, 42, 0.14);
+  --shadow-cta: 0 10px 24px rgba(37, 99, 235, 0.28);
+
+  /* Tailwind bridge: the utilities keep the existing `elev` names. */
+  --elev-sm: var(--shadow-sm);
+  --elev-md: var(--shadow-md);
+  --elev-lg: var(--shadow-lg);
+
+  --glass-bg: rgba(255, 255, 255, 0.76);
+  --glass-border: rgba(255, 255, 255, 0.9);
+  --app-bg: var(--bg);
+  color-scheme: light;
+}
+
+.dark {
+  --bg: #0b1220;  --bg-auth: #0b1220;
+  --surface: #111827;  --surface-2: #172554;
+  --border: #1e293b;
+  --text: #f1f5f9;  --text-muted: #cbd5e1;  --text-subtle: #94a3b8;
+  --accent: #3b82f6;  --accent-hover: #60a5fa;  --accent-fg: #0b1220;  --accent-soft: #172554;  --accent-sky: #93c5fd;
+  --success: #34d399;  --success-soft: #052e22;
+  --warning: #fbbf24;  --warning-soft: #2a1d05;  --warning-text: #fcd34d;
+  --danger: #f87171;   --danger-soft: #2a0f0f;
+  --info: #38bdf8;
+  --glass-bg: rgba(17, 24, 39, 0.78);
+  --glass-border: rgba(148, 163, 184, 0.25);
+  color-scheme: dark;
+}

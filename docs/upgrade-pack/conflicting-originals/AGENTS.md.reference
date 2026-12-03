@@ -1,0 +1,58 @@
+# AGENTS.md — Teach Me upgrade (read this first, every session)
+
+You are the implementer. The plan, decisions and acceptance criteria were written by a reviewer who
+verified the defects on a real PostgreSQL 16. Your job is to execute ONE task file at a time, exactly,
+and to prove it with command output. Do not redesign. Do not "improve" outside the task.
+
+## Read order (every session)
+1. This file  2. `CLAUDE.md` (project rules; where it conflicts with this pack, this pack wins)  3. `docs/LEADER_ALIGNMENT.md`  4. `DESIGN.md` (REPLACED: Teach Blue, not indigo)
+5. `docs/UPGRADE_PLAN.md` (rev 1 context) and `docs/adr/008-shared-backend-leader-contract.md` (008 amends 005–007)  6. `tasks/STATUS.md`
+7. The ONE task file you were given in `tasks/`  8. Only then open source files the task names.
+
+## Revision 2 rules (leader alignment)
+- The web is **one product with the leader's Android app** and shares **his Supabase project**. His repo (`mahdimerabti/teach-me-version-1.1`, branch `v1.1`) is a READ-ONLY reference (`REFERENCE_DIR`, given by the owner).
+  Never copy his files wholesale, never copy his `package.json`/`src` over ours, never copy his bugs (see `docs/LEADER_ALIGNMENT.md` §3 and `DESIGN.md` §8).
+- **NEVER apply migrations 001–017 or run `scripts/db-test.sh` against the shared Supabase project.** They are the frozen legacy schema.
+- Login pages must match the app visually (`design-reference/login/*.png`). Compare screenshots honestly; list differences, never hide them.
+- The browser never writes money, credits, bookings, rooms, roles or verification tables. It calls RPCs/Edge Functions only (`docs/CONTRACT.md` lists what is allowed).
+- Schema changes are SQL files for the leader's repo (additive, tested against a dump). You do not apply SQL to hosted databases; the owner does.
+
+## Hard rules
+- NEVER open, print, copy or paste `.env`, `.env.*` (except `*.example`), `supabase/.temp/*`, or any key.
+  Free OpenCode models may use prompts for training: a secret that enters this chat is leaked. If you need a
+  value, ask the human to set it in Vercel / Supabase / GitHub secrets and refer to it by NAME only.
+- Work on a git branch named `upgrade/<task-id>`. Commit small, with the task id in the message.
+  NEVER push to `main`, NEVER deploy to production, NEVER run destructive SQL against a hosted database,
+  NEVER delete `apps/web` (v1). Those are human-approved release gates (see `tasks/RELEASE.md`).
+- Do not invent facts: no fake reviews, no invented metrics, no placeholder people, no lorem ipsum.
+  Demo data stays visibly labelled and is never enabled in production builds.
+- Authorization is server-side. Never trust a client-sent id, price, amount, role or status.
+- Money, roles, verification and booking status change ONLY through the API (service role) or the
+  SECURITY DEFINER RPCs `checkout_cart` and `confirm_payment`. Never write them from the browser.
+- Migrations are additive and numbered. Never edit an applied migration except where a task says so.
+  Every new table: RLS enabled, deny-by-default, indexes on real query paths.
+- UI uses `DESIGN.md` tokens only. Arabic/French/English with RTL are first-class: logical CSS properties
+  (`ms-*`, `ps-*`, `start`/`end`), no hard-coded left/right, no hard-coded English strings.
+- Small functions, no dead code, no silent TODOs, no `any` without a comment explaining why.
+- If a command fails twice for the same reason, STOP, write what you tried in the report, and ask.
+  Do not loop and do not weaken a test to make it pass.
+
+## Definition of done for any task
+Run every command in the task's **Verify** section and paste the real output tail into your report.
+Then update `docs/KNOWN_GAPS.md` (remove what you closed, add what you found) and, if you made a
+decision, add `docs/adr/NNN-title.md`. A task is NOT done on "it compiles": show the behaviour.
+
+## Standard verification (use what applies)
+```
+node scripts/check-supabase-keys.mjs          # no secrets printed; must exit 0 after T00
+bash scripts/leader-schema-test.sh <REFERENCE_DIR>   # shared-backend suite (approximation); CI/Docker, not the owner's PC
+bash scripts/db-test.sh                       # needs Docker + RAM; owner's PC is 8 GB: push the branch and read the CI `db` job instead
+cd apps/api    && npm run build && npm test   # legacy only, skip unless the task says so
+cd apps/web-v2 && npm run typecheck && npm test && npm run build
+cd apps/web    && npm run build               # v1 must still build
+```
+(Owner's machine: Windows 10, 8 GB RAM, no WSL/Docker. Prefer CI for anything heavy; never start local Supabase/Docker unless asked.
+Never run `scripts/db-test.sh` or any TRUNCATE against a hosted Supabase project.)
+
+## Final report format (end every session with exactly this)
+**Changed** (files) · **Verified** (commands + real output) · **Decisions** · **Known gaps** · **Next task**
